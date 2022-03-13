@@ -1,12 +1,9 @@
 #include <rclcpp/rclcpp.hpp>
-#include <ros2lib/Loader.h>
 #include <ros2lib/Node.h>
-#include <sofa/core/objectmodel/Context.h>
-
-#define Q(x) #x
-#define QUOTE(x) Q(x)
-
-using namespace std::chrono_literals;
+#include <extlibs/tinyxml/tinyxml.h>
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <sofa/helper/system/FileRepository.h>
+#include <sofa/core/ObjectFactory.h>
 
 class ParametersClass {
   public:
@@ -24,31 +21,99 @@ class ParametersClass {
     std::string name;
 };
 
-class Context : public sofa::core::objectmodel::BaseContext {
-public:
-
-    void addObject(std::shared_ptr<sofa::core::objectmodel::BaseObject> obj, const sofa::type::Vector4 & /*rect*/) {
-        m_objects.push_back(obj);
+static bool loadFromMemory(std::string filename,std::vector<std::shared_ptr<sofa::core::objectmodel::BaseObject> > & objects) {
+    TiXmlDocument doc;
+    if (!doc.LoadFile(filename)) {
+        std::cout << "cannot parse xml filename = " << filename << std::endl;
+        return false;
     }
 
-    void clearScene() {
-        m_objects.clear();
+    TiXmlElement* rootElement =  doc.RootElement ();
+
+    //load plugins
+    for (TiXmlElement * e = rootElement->FirstChildElement(); e != NULL; e = e->NextSiblingElement() ) {
+        // get the name attribute of student
+        if (std::string(e->Value()) == std::string("Plugin")) {
+            sofa::helper::system::DataRepository.load_plugin_filename(e->Attribute("name"));
+        }
     }
 
-    void setView(const sofa::type::Mat3x3d & /*M*/,const sofa::type::Vec4d & /*R*/) {}
+    //load components
+    std::map<std::string,sofa::core::objectmodel::BaseData*> mapUid;
+    for (TiXmlElement * e = rootElement->FirstChildElement(); e != NULL; e = e->NextSiblingElement() ) {
+        if (std::string(e->Value()) == std::string("Component")) {
+            sofa::core::objectmodel::BaseObjectDescription arg;
+            arg.className = e->Attribute("type");
+            arg.templateName = e->Attribute("template");
 
-    void createConnection(sofa::core::objectmodel::BaseData * in, sofa::core::objectmodel::BaseData * out) {
-        out->addOutput(in);
+            std::map<std::string,std::string> nameToId;
+            for (TiXmlElement * d = e->FirstChildElement(); d != NULL; d = d->NextSiblingElement() ) {
+                if (std::string(d->Value()) != std::string("Data")) {
+                    std::cerr << "Error I should read a Data as child of component" << std::endl;
+                    continue;
+                }
+
+                std::string name = d->Attribute("name");
+                std::string value = d->Attribute("value");
+                std::string id = d->Attribute("id");
+
+                arg.setAttribute(name,value);
+                nameToId[name]=id;
+            }
+
+            sofa::core::objectmodel::BaseObject::SPtr obj = sofa::core::ObjectFactory::getInstance()->createObject(&arg);
+            if (obj == NULL) {
+                std::cerr << "Error cannot create object with type " << arg.className << std::endl;
+                continue;
+            }
+
+            obj->init();
+            obj->bwdInit();
+
+
+            objects.push_back(obj);
+
+            for (auto it = obj->getDataFields().cbegin();it!=obj->getDataFields().cend();it++) {
+                sofa::core::objectmodel::BaseData * d = *(it);
+                std::string id = nameToId[d->getName()];
+                mapUid[id] = d;
+            }
+        }
     }
 
-    const std::vector<std::shared_ptr<sofa::core::objectmodel::BaseObject> > & getObjects() const {
-        return m_objects;
+
+    //load connections
+    for (TiXmlElement * e = rootElement->FirstChildElement(); e != NULL; e = e->NextSiblingElement() ) {
+        if (std::string(e->Value()) == std::string("Connection")) {
+            if (std::string(e->Attribute("in")).empty()) {
+                std::cerr << "Connection must specify input id " << std::endl;
+                continue;
+            }
+
+            if (std::string(e->Attribute("out")).empty()) {
+                std::cerr << "Connection must specify input id " << std::endl;
+                continue;
+            }
+
+            auto itIn = mapUid.find(e->Attribute("in"));
+            auto itOut = mapUid.find(e->Attribute("out"));
+
+            if (itIn == mapUid.end()) {
+                std::cerr << "Cannot find datawidget with input " << e->Attribute("in") << std::endl;
+                continue;
+            }
+
+            if (itOut == mapUid.end()) {
+                std::cerr << "Cannot find datawidget with output " << e->Attribute("out") << std::endl;
+                continue;
+            }
+
+            itOut->second->addOutput(itIn->second);
+        }
     }
 
-private:
-    std::vector<std::shared_ptr<sofa::core::objectmodel::BaseObject> > m_objects;
-};
-
+    return true;
+}
 
 int main(int argc, char* argv[]) {
     rclcpp::init(argc, argv);
@@ -58,8 +123,9 @@ int main(int argc, char* argv[]) {
 
     sofa::ros2lib::setMainNode(main.get());
 
-    Context context;
-    if (! ros2lib::Loader::loadFromMemory(params.scene,&context)) return 1;
+    std::vector<std::shared_ptr<sofa::core::objectmodel::BaseObject> > objects;
+
+    if (! loadFromMemory(params.scene,objects)) return 1;
 
     rclcpp::spin(main);
     rclcpp::shutdown();
