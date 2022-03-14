@@ -1,6 +1,6 @@
 #include <rclcpp/rclcpp.hpp>
 #include <ros2lib/Node.h>
-#include <extlibs/tinyxml/tinyxml.h>
+#include <tinyxml/tinyxml.h>
 #include <sofa/core/objectmodel/BaseObject.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/core/ObjectFactory.h>
