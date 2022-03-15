@@ -13,7 +13,7 @@ def generate_launch_description():
         namespace='ros2_main',
         output='screen',
         parameters=[
-                    {'scene': "/home/hadrien/test.flow"},
+                    {'scene': "/home/hadrien/long.flow"},
                    ]
     ))
     return ld
