@@ -28,8 +28,6 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-find_package(rclcpp REQUIRED)
-find_package(ros2_lib REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
 ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
