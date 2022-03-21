@@ -13,7 +13,7 @@ def generate_launch_description():
         namespace='ros2_main',
         output='screen',
         parameters=[
-                    {'scene': "/home/hadrien/long.flow"},
+                    {'scene': "../../ros2_gui/launch/geomagic.flow"},
                    ]
     ))
     return ld
