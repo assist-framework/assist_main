@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.5)
 project(ros2_main)
 
+#message("BUILDDIR:${CMAKE_BINARY_DIR}")
+list(APPEND CMAKE_PREFIX_PATH ${CMAKE_BINARY_DIR}/../cmake)
+
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
 
@@ -14,8 +17,7 @@ find_package(ament_cmake_auto REQUIRED)
 include_directories(src/)
 
 set(required_dependencies
-        "rclcpp"
-        "ros2_lib"
+    "rclcpp"
 )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
 
@@ -28,10 +30,12 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
+find_package(ros2_lib REQUIRED)
+find_package(ros2_plugin REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
 ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
-target_link_libraries(${PROJECT_NAME} )
+target_link_libraries(${PROJECT_NAME} ros2_lib ros2_plugin)
 
 install(TARGETS
         ${PROJECT_NAME}
