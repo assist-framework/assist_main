@@ -30,12 +30,12 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-find_package(ros2_lib REQUIRED)
+find_package(SofaFramework REQUIRED)
 find_package(ros2_plugin REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
 ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
-target_link_libraries(${PROJECT_NAME} ros2_lib ros2_plugin)
+target_link_libraries(${PROJECT_NAME} SofaFramework ros2_plugin)
 
 install(TARGETS
         ${PROJECT_NAME}
