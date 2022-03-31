@@ -5,6 +5,7 @@
 #include <ros2/flow/helper/FileRepository.h>
 #include <ros2/flow/ObjectFactory.h>
 #include <regex>
+#include <ros2/flow/helper/FileRepository.h>
 
 class ParametersClass {
   public:
@@ -36,13 +37,15 @@ static bool loadFromMemory(std::string filename,std::vector<std::shared_ptr<ros2
         return false;
     }
 
+    ros2::flow::helper::FileRepository::setScenePath(filename);
+
     TiXmlElement * rootElement = doc.RootElement ();
 
     //load plugins
     for (TiXmlElement * e = rootElement->FirstChildElement(); e != NULL; e = e->NextSiblingElement() ) {
         // get the name attribute of student
         if (std::string(e->Value()) == std::string("RequiredPlugin")) {
-            ros2::DataRepository.load_plugin_filename(e->Attribute("plugin"));
+            ros2::flow::helper::FileRepository::load_plugin_filename(e->Attribute("plugin"));
         }
 
     }
@@ -77,7 +80,6 @@ static bool loadFromMemory(std::string filename,std::vector<std::shared_ptr<ros2
         }
 
         obj->init();
-        obj->bwdInit();
 
         objects.push_back(obj);
 

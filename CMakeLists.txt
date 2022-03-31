@@ -1,9 +1,6 @@
 cmake_minimum_required(VERSION 3.5)
 project(ros2_main)
 
-#message("BUILDDIR:${CMAKE_BINARY_DIR}")
-list(APPEND CMAKE_PREFIX_PATH ${CMAKE_BINARY_DIR}/../cmake)
-
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
 
