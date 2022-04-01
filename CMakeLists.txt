@@ -3,6 +3,7 @@ project(ros2_main)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
+set(CMAKE_BUILD_TYPE RelWithDebInfo)
 
 find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
