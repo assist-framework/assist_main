@@ -1,11 +1,11 @@
+#include <regex>
 #include <rclcpp/rclcpp.hpp>
-#include <ros2lib/Node.h>
 #include <tinyxml/tinyxml.h>
 #include <ros2/flow/BaseObject.h>
 #include <ros2/flow/helper/FileRepository.h>
 #include <ros2/flow/ObjectFactory.h>
-#include <regex>
 #include <ros2/flow/helper/FileRepository.h>
+#include <ros2/flow/helper/Scheduler.h>
 
 class ParametersClass {
   public:
@@ -132,10 +132,6 @@ int main(int argc, char* argv[]) {
     rclcpp::init(argc, argv);
     ParametersClass params;
 
-    std::shared_ptr<rclcpp::Node> main = std::make_shared<rclcpp::Node>(params.name);
-
-    ros2::plugin::setMainNode(main.get());
-
     std::vector<std::shared_ptr<ros2::flow::BaseObject> > objects;
 
     if (! loadFromMemory(params.scene,objects)) {
@@ -143,7 +139,10 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    rclcpp::spin(main);
+    while (true) {
+        ros2::flow::helper::Scheduler::process_event();
+    }
+
     rclcpp::shutdown();
 }
 
