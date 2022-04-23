@@ -15,7 +15,7 @@ find_package(ament_cmake_auto REQUIRED)
 include_directories(src/)
 
 set(required_dependencies
-    "rclcpp"
+#    "rclcpp"
 )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
 
@@ -30,10 +30,11 @@ file(GLOB_RECURSE SOURCE_FILES
 
 find_package(ros2_flow REQUIRED)
 #find_package(ros2_plugin REQUIRED)
+find_package(Threads REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
 ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
-target_link_libraries(${PROJECT_NAME} ros2_flow)
+target_link_libraries(${PROJECT_NAME} ros2_flow Threads::Threads)
 
 install(TARGETS
         ${PROJECT_NAME}

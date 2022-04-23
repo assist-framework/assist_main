@@ -1,27 +1,32 @@
 #include <regex>
-#include <rclcpp/rclcpp.hpp>
+//#include <rclcpp/rclcpp.hpp>
 #include <tinyxml/tinyxml.h>
 #include <ros2/flow/BaseObject.h>
 #include <ros2/flow/helper/FileRepository.h>
 #include <ros2/flow/ObjectFactory.h>
 #include <ros2/flow/helper/FileRepository.h>
 #include <ros2/flow/helper/Scheduler.h>
+#include <iostream>
+#include <stdio.h>
+#include <unistd.h>
+#include <memory>
+#include <thread>
 
-class ParametersClass {
-  public:
-    ParametersClass() {
-        std::shared_ptr<rclcpp::Node> params = std::make_shared<rclcpp::Node>("parameter_node");
+//class ParametersClass {
+//  public:
+//    ParametersClass() {
+//        std::shared_ptr<rclcpp::Node> params = std::make_shared<rclcpp::Node>("parameter_node");
 
-        params->declare_parameter<std::string>("scene", "");
-        params->get_parameter("scene", scene);
+//        params->declare_parameter<std::string>("scene", "");
+//        params->get_parameter("scene", scene);
 
-        params->declare_parameter<std::string>("name", "ros2_main");
-        params->get_parameter("name", name);
-    }
+//        params->declare_parameter<std::string>("name", "ros2_main");
+//        params->get_parameter("name", name);
+//    }
 
-    std::string scene;
-    std::string name;
-};
+//    std::string scene;
+//    std::string name;
+//};
 
 static ros2::flow::BaseObject * getObject(std::string name, std::vector<std::shared_ptr<ros2::flow::BaseObject> > & objects) {
     for (unsigned i=0;i<objects.size();i++) {
@@ -129,20 +134,30 @@ static bool loadFromMemory(std::string filename,std::vector<std::shared_ptr<ros2
 }
 
 int main(int argc, char* argv[]) {
-    rclcpp::init(argc, argv);
-    ParametersClass params;
+    if (argc!=2) {
+        std::cerr << "Error you need to specify only one argument which is the flow scene" << std::endl;
+        return 1;
+    }
 
     std::vector<std::shared_ptr<ros2::flow::BaseObject> > objects;
 
-    if (! loadFromMemory(params.scene,objects)) {
+    if (! loadFromMemory(argv[1],objects)) {
         std::cerr << "FILE NOT LOADED" << std::endl;
         return 1;
     }
 
-    while (true) {
+    bool running = true;
+
+    //key listener thread
+    new std::thread([&running]() {
+        getchar();
+        running = false;
+    });
+
+    while (running) {
         ros2::flow::helper::Scheduler::process_event();
     }
 
-    rclcpp::shutdown();
+    ros2::flow::helper::Scheduler::cleanup();
 }
 

@@ -7,7 +7,7 @@
     <maintainer email="hcourtecuisse@unistra.fr">Hadrien Courtecuisse</maintainer>
     <license>TODO: License declaration</license>
 
-    <depend>rclcpp</depend>
+<!--    <depend>rclcpp</depend>-->
 <!--    <depend>ros2_lib</depend>-->
 <!--    <depend>ros2_plugin</depend>-->
 
