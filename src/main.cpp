@@ -11,9 +11,10 @@
 #include <unistd.h>
 #include <memory>
 #include <thread>
+#include <ros2/flow/Context.h>
 
-//class ParametersClass {
-//  public:
+class Context : public ros2::flow::Context {
+public:
 //    ParametersClass() {
 //        std::shared_ptr<rclcpp::Node> params = std::make_shared<rclcpp::Node>("parameter_node");
 
@@ -24,18 +25,24 @@
 //        params->get_parameter("name", name);
 //    }
 
-//    std::string scene;
-//    std::string name;
-//};
-
-static ros2::flow::BaseObject * getObject(std::string name, std::vector<std::shared_ptr<ros2::flow::BaseObject> > & objects) {
-    for (unsigned i=0;i<objects.size();i++) {
-        if (objects[i]->getName() == name) return objects[i].get();
+    ros2::flow::BaseObject::SPtr getObject(std::string name) override {
+        for (unsigned i=0;i<m_objects.size();i++) {
+            if (m_objects[i]->getName() == name) return m_objects[i];
+        }
+        return NULL;
     }
-    return NULL;
-}
 
-static bool loadFromMemory(std::string filename,std::vector<std::shared_ptr<ros2::flow::BaseObject> > & objects) {
+    void addObject(ros2::flow::BaseObject::SPtr obj) {
+        m_objects.push_back(obj);
+    }
+
+private:
+    std::vector<std::shared_ptr<ros2::flow::BaseObject> > m_objects;
+};
+
+
+
+static bool loadFromMemory(std::string filename,Context * context) {
     TiXmlDocument doc;
     if (!doc.LoadFile(filename)) {
         std::cout << "cannot parse xml filename = " << filename << std::endl;
@@ -86,7 +93,7 @@ static bool loadFromMemory(std::string filename,std::vector<std::shared_ptr<ros2
 
         obj->init();
 
-        objects.push_back(obj);
+        context->addObject(obj);
 
 
         for (auto it=datatolink.cbegin();it != datatolink.cend(); it++) {
@@ -113,7 +120,7 @@ static bool loadFromMemory(std::string filename,std::vector<std::shared_ptr<ros2
             continue;
         }
 
-        ros2::flow::BaseObject * object = getObject(objdata[0],objects);
+        ros2::flow::BaseObject::SPtr object = context->getObject(objdata[0]);
         if (object == NULL) {
             std::cerr << "Destination object in link does not exists " << objdata[0] << std::endl;
             continue;
@@ -139,9 +146,10 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    std::vector<std::shared_ptr<ros2::flow::BaseObject> > objects;
+    Context context;
+    ros2::flow::Context::setRootContext(&context);
 
-    if (! loadFromMemory(argv[1],objects)) {
+    if (! loadFromMemory(argv[1],&context)) {
         std::cerr << "FILE NOT LOADED" << std::endl;
         return 1;
     }
