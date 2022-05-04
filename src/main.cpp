@@ -154,18 +154,17 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    bool running = true;
-
     //key listener thread
-    new std::thread([&running]() {
-        getchar();
-        running = false;
+    new std::thread([=]() {
+        char c=0;
+        while (c != 'q') c = getchar();
+
+        ros2::flow::helper::Scheduler::stop();
     });
 
-    while (running) {
-        ros2::flow::helper::Scheduler::process_event();
-    }
+    ros2::flow::helper::Scheduler::start();
 
-    ros2::flow::helper::Scheduler::cleanup();
+
+
 }
 
