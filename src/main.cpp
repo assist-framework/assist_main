@@ -18,7 +18,7 @@ public:
 
     MainContext() { ros2::flow::BaseContext::setRootContext(this); }
 
-    void notifyObjectCreated(ros2::flow::BaseObject * ) override {}
+    void notifyObjectCreated(ros2::flow::BaseObject::SPtr ) override {}
 
     void notifyObjectDeleted(ros2::flow::BaseObject * ) override {}
 
