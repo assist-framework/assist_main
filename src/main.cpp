@@ -18,9 +18,9 @@ public:
 
     MainContext() { ros2::flow::BaseContext::setRootContext(this); }
 
-    void notifyObjectCreated(ros2::flow::BaseObject::SPtr ) override {}
+    void notifyObjectCreated(ros2::flow::BaseObject * ) override {}
 
-    void notifyObjectDeleted(ros2::flow::BaseObject::SPtr ) override {}
+    void notifyObjectDeleted(ros2::flow::BaseObject * ) override {}
 
     void notifyDataRegistered(ros2::flow::BaseObject * ,ros2::flow::BaseData * ) override {}
 
@@ -75,7 +75,7 @@ static bool loadFromMemory(std::string filename,ros2::flow::BaseContext * contex
 //            std::cout << it->first << "->" << it->second << std::endl;
 //        }
 
-        ros2::flow::BaseObject::SPtr obj = context->createObject(&arg);
+        auto obj = context->createObject(&arg);
         if (obj == NULL) {
             std::cerr << "Error cannot create object with type " << arg.className << std::endl;
             continue;
@@ -105,7 +105,7 @@ static bool loadFromMemory(std::string filename,ros2::flow::BaseContext * contex
             continue;
         }
 
-        ros2::flow::BaseObject::SPtr object = context->getObject(objdata[0]);
+        auto object = context->getObject(objdata[0]);
         if (object == NULL) {
             std::cerr << "Destination object in link does not exists " << objdata[0] << std::endl;
             continue;
