@@ -13,36 +13,26 @@
 #include <thread>
 #include <ros2/flow/Context.h>
 
-class Context : public ros2::flow::Context {
+class MainContext : public ros2::flow::BaseContext {
 public:
-//    ParametersClass() {
-//        std::shared_ptr<rclcpp::Node> params = std::make_shared<rclcpp::Node>("parameter_node");
 
-//        params->declare_parameter<std::string>("scene", "");
-//        params->get_parameter("scene", scene);
+    MainContext() { ros2::flow::BaseContext::setRootContext(this); }
 
-//        params->declare_parameter<std::string>("name", "ros2_main");
-//        params->get_parameter("name", name);
-//    }
+    void notifyObjectCreated(ros2::flow::BaseObject * ) override {}
 
-    ros2::flow::BaseObject::SPtr getObject(std::string name) override {
-        for (unsigned i=0;i<m_objects.size();i++) {
-            if (m_objects[i]->getName() == name) return m_objects[i];
-        }
-        return NULL;
-    }
+    void notifyObjectDeleted(ros2::flow::BaseObject * ) override {}
 
-    void addObject(ros2::flow::BaseObject::SPtr obj) {
-        m_objects.push_back(obj);
-    }
+    void notifyDataRegistered(ros2::flow::BaseObject * ,ros2::flow::BaseData * ) override {}
 
-private:
-    std::vector<std::shared_ptr<ros2::flow::BaseObject> > m_objects;
+    void notifyDataUnRegistered(ros2::flow::BaseObject * ,ros2::flow::BaseData * ) override {}
+
+    void notifyConnected(ros2::flow::BaseData * ,ros2::flow::BaseData * ) override {}
+
+    void notifyDisconnected(ros2::flow::BaseData * ,ros2::flow::BaseData * ) override {}
+
 };
 
-
-
-static bool loadFromMemory(std::string filename,Context * context) {
+static bool loadFromMemory(std::string filename,ros2::flow::BaseContext * context) {
     TiXmlDocument doc;
     if (!doc.LoadFile(filename)) {
         std::cout << "cannot parse xml filename = " << filename << std::endl;
@@ -85,16 +75,11 @@ static bool loadFromMemory(std::string filename,Context * context) {
 //            std::cout << it->first << "->" << it->second << std::endl;
 //        }
 
-        ros2::flow::BaseObject::SPtr obj = ros2::flow::ObjectFactory::getInstance()->createObject(&arg);
+        auto obj = context->createObject(&arg);
         if (obj == NULL) {
             std::cerr << "Error cannot create object with type " << arg.className << std::endl;
             continue;
         }
-
-        obj->init();
-
-        context->addObject(obj);
-
 
         for (auto it=datatolink.cbegin();it != datatolink.cend(); it++) {
             std::string dataName = it->first;
@@ -120,7 +105,7 @@ static bool loadFromMemory(std::string filename,Context * context) {
             continue;
         }
 
-        ros2::flow::BaseObject::SPtr object = context->getObject(objdata[0]);
+        auto object = context->getObject(objdata[0]);
         if (object == NULL) {
             std::cerr << "Destination object in link does not exists " << objdata[0] << std::endl;
             continue;
@@ -146,8 +131,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    Context context;
-    ros2::flow::Context::setRootContext(&context);
+    MainContext context;
 
     if (! loadFromMemory(argv[1],&context)) {
         std::cerr << "FILE NOT LOADED" << std::endl;
