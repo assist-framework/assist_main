@@ -17,7 +17,7 @@
 class MainContext : public ros2::flow::BaseContext {
 public:
 
-    MainContext() { ros2::flow::BaseContext::setRootContext(this); }
+//    MainContext() { ros2::flow::BaseContext::setRootContext(this); }
 
     void notifyObjectCreated(ros2::flow::BaseObject * ) override {}
 
