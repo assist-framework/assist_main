@@ -5,6 +5,7 @@
 #include <ros2/flow/helper/FileRepository.h>
 #include <ros2/flow/ObjectFactory.h>
 #include <ros2/flow/helper/FileRepository.h>
+#include <ros2/flow/helper/PluginRepository.h>
 #include <ros2/flow/helper/Scheduler.h>
 #include <iostream>
 #include <stdio.h>
@@ -47,7 +48,7 @@ static bool loadFromMemory(std::string filename,ros2::flow::BaseContext * contex
     for (TiXmlElement * e = rootElement->FirstChildElement(); e != NULL; e = e->NextSiblingElement() ) {
         // get the name attribute of student
         if (std::string(e->Value()) == std::string("RequiredPlugin")) {
-            ros2::flow::helper::FileRepository::load_plugin_filename(e->Attribute("plugin"));
+            ros2::flow::helper::PluginRepository::load_plugin(e->Attribute("plugin"));
         }
 
     }
