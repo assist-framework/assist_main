@@ -8,7 +8,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    ros2::flow::BaseContext::SPtr context = ros2::flow::BaseContext::loadXML(argv[1]);
+    ros2::flow::Context::SPtr context = ros2::flow::Context::loadXML(argv[1]);
 
     if (context==NULL) {
         std::cerr << "FILE NOT LOADED" << std::endl;
