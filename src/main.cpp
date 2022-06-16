@@ -11,9 +11,9 @@ int main(int argc, char* argv[]) {
 
     ros2::flow::helper::BackTrace::autodump();
 
-    ros2::flow::Context::SPtr context = ros2::flow::Context::loadXML(argv[1]);
+    ros2::flow::Context::SPtr context(new ros2::flow::Context());
 
-    if (context==NULL) {
+    if (! ros2::flow::Context::loadXML(argv[1],context)) {
         std::cerr << "FILE NOT LOADED" << std::endl;
         return 1;
     }
