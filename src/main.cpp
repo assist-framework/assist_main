@@ -1,5 +1,6 @@
 #include <ros2/flow/helper/Scheduler.h>
 #include <ros2/flow/Context.h>
+#include <ros2/flow/helper/BackTrace.h>
 #include <thread>
 
 int main(int argc, char* argv[]) {
@@ -7,6 +8,8 @@ int main(int argc, char* argv[]) {
         std::cerr << "Error you need to specify only one argument which is the flow scene" << std::endl;
         return 1;
     }
+
+    ros2::flow::helper::BackTrace::autodump();
 
     ros2::flow::Context::SPtr context = ros2::flow::Context::loadXML(argv[1]);
 
