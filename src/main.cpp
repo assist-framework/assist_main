@@ -1,5 +1,5 @@
 #include <ros2/flow/helper/Scheduler.h>
-#include <ros2/flow/Context.h>
+#include <ros2/flow/helper/XmlLoader.h>
 #include <ros2/flow/helper/BackTrace.h>
 #include <thread>
 
@@ -11,9 +11,10 @@ int main(int argc, char* argv[]) {
 
     ros2::flow::helper::BackTrace::autodump();
 
-    ros2::flow::Context::SPtr context(new ros2::flow::Context());
+//    ros2::flow::Context::SPtr context(new ros2::flow::Context());
+    std::vector<ros2::flow::BaseObject::SPtr> objects;
 
-    if (! ros2::flow::Context::loadXML(argv[1],context)) {
+    if (! ros2::flow::helper::XmlLoader::loadXML(argv[1],objects)) {
         std::cerr << "FILE NOT LOADED" << std::endl;
         return 1;
     }
