@@ -17,13 +17,13 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    //key listener thread
-    new std::thread([=]() {
-        char c=0;
-        while (c != 'q') c = getchar();
+//    //key listener thread
+//    new std::thread([=]() {
+//        char c=0;
+//        while (c != 'q') c = getchar();
 
-        ros2::flow::helper::Scheduler::stop();
-    });
+//        ros2::flow::helper::Scheduler::stop();
+//    });
 
     ros2::flow::helper::Scheduler::start();
 
