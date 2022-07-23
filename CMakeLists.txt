@@ -29,7 +29,6 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(ros2_flow REQUIRED)
-#find_package(ros2_plugin REQUIRED)
 find_package(Threads REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
