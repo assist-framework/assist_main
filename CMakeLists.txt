@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(ros2_main)
+project(assist_main)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
@@ -28,12 +28,12 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-find_package(ros2_flow REQUIRED)
+find_package(assist_core REQUIRED)
 find_package(Threads REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
 ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
-target_link_libraries(${PROJECT_NAME} ros2_flow Threads::Threads)
+target_link_libraries(${PROJECT_NAME} assist_core Threads::Threads)
 
 install(TARGETS
         ${PROJECT_NAME}

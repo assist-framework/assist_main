@@ -1,7 +1,7 @@
-#include <ros2/flow/helper/Scheduler.h>
-#include <ros2/flow/helper/XmlLoader.h>
-#include <ros2/flow/helper/BackTrace.h>
-#include <ros2/flow/Context.h>
+#include <assist/core/helper/Scheduler.h>
+#include <assist/core/helper/XmlLoader.h>
+#include <assist/core/helper/BackTrace.h>
+#include <assist/core/Context.h>
 #include <thread>
 
 int main(int argc, char* argv[]) {
@@ -26,17 +26,17 @@ int main(int argc, char* argv[]) {
 			return 1;
 		}
 	}
-    ros2::flow::helper::BackTrace::autodump();
+    assist::core::helper::BackTrace::autodump();
 
-    if (! ros2::flow::helper::XmlLoader::loadXML(argv[1],ros2::flow::Context::getRootContext())) {
+    if (! assist::core::helper::XmlLoader::loadXML(argv[1],assist::core::Context::getRootContext())) {
         std::cerr << "FILE NOT LOADED" << std::endl;
         return 1;
     }
 
 	if(argc>3)
 	{
-		ros2::flow::helper::Scheduler::executeAsync([=]{
-			ros2::flow::helper::TimerScheduler* timeS = ros2::flow::Context::getRootContext()->internalData().get_or_create<ros2::flow::helper::TimerScheduler>();
+		assist::core::helper::Scheduler::executeAsync([=]{
+			assist::core::helper::TimerScheduler* timeS = assist::core::Context::getRootContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>();
 			timeS->d_ellapsed.setValue(std::stoi(std::string(argv[3])));
 			timeS->d_printLog.setValue(true);
 			timeS->startScheduler();});
@@ -51,13 +51,13 @@ int main(int argc, char* argv[]) {
 		{
 			c = getchar();
 			if(c=='q') break;
-			if(c == 's') ros2::flow::Context::getRootContext()->internalData().get_or_create<ros2::flow::helper::TimerScheduler>()->toggleScheduler();
+			if(c == 's') assist::core::Context::getRootContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>()->toggleScheduler();
 		}
 
-        ros2::flow::helper::Scheduler::stop();
+        assist::core::helper::Scheduler::stop();
     });
 
-    ros2::flow::helper::Scheduler::start();
+    assist::core::helper::Scheduler::start();
 
     std::cout << "End main thread..." << std::endl;
     return 0;
