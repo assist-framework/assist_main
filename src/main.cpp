@@ -2,7 +2,6 @@
 #include <assist/core/helper/XmlLoader.h>
 #include <assist/core/helper/BackTrace.h>
 #include <assist/core/Context.h>
-#include <thread>
 
 int main(int argc, char* argv[]) {
     if (argc<2) {
@@ -44,18 +43,18 @@ int main(int argc, char* argv[]) {
 	}
 
 
-    //key listener thread
-    new std::thread([=]() {
-        char c=0;
-        while (true)
-		{
-			c = getchar();
-			if(c=='q') break;
-			if(c == 's') assist::core::Context::getRootContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>()->toggleScheduler();
-		}
+//    //key listener thread
+//    new std::thread([=]() {
+//        char c=0;
+//        while (true)
+//		{
+//			c = getchar();
+//			if(c=='q') break;
+//			if(c == 's') assist::core::Context::getRootContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>()->toggleScheduler();
+//		}
 
-        assist::core::helper::Scheduler::stop();
-    });
+//        assist::core::helper::Scheduler::stop();
+//    });
 
     assist::core::helper::Scheduler::start();
 

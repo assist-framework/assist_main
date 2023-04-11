@@ -1,23 +1,11 @@
 cmake_minimum_required(VERSION 3.5)
 project(assist_main)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 add_compile_options(-Wall -Wextra -Wpedantic)
-set(CMAKE_BUILD_TYPE RelWithDebInfo)
-
-find_package( Eigen3 REQUIRED )
-include_directories(${EIGEN3_INCLUDE_DIR})
-
-# find dependencies
-find_package(ament_cmake REQUIRED)
-find_package(ament_cmake_auto REQUIRED)
 
 include_directories(src/)
-
-set(required_dependencies
-#    "rclcpp"
-)
-ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
 
 file(GLOB_RECURSE HEADER_FILES
     "src/*.h"
@@ -29,21 +17,8 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(assist_core REQUIRED)
-find_package(Threads REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
-ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
-target_link_libraries(${PROJECT_NAME} assist_core Threads::Threads)
+target_link_libraries(${PROJECT_NAME} assist_core)
 
-install(TARGETS
-        ${PROJECT_NAME}
-        DESTINATION lib/${PROJECT_NAME})
-
-install(DIRECTORY
-        launch
-        DESTINATION share/${PROJECT_NAME}
-        )
-
-ament_export_dependencies(${required_dependencies})
-
-ament_auto_package()
+set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "-Wl,-rpath,../lib")
