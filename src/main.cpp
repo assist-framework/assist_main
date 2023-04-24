@@ -32,15 +32,14 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-	if(argc>3)
-	{
-		assist::core::helper::Scheduler::executeAsync([=]{
-			assist::core::helper::TimerScheduler* timeS = assist::core::Context::getRootContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>();
-			timeS->d_ellapsed.setValue(std::stoi(std::string(argv[3])));
-			timeS->d_printLog.setValue(true);
-			timeS->startScheduler();});
-
-	}
+//	if(argc>3)
+//	{
+//		assist::core::helper::Scheduler::executeAsync([=]{
+//			assist::core::helper::TimerScheduler* timeS = assist::core::Context::getRootContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>();
+//			timeS->d_ellapsed.setValue(std::stoi(std::string(argv[3])));
+//			timeS->d_printLog.setValue(true);
+//			timeS->startScheduler();});
+//	}
 
 
 //    //key listener thread
