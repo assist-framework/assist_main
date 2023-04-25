@@ -34,7 +34,7 @@ int main(int argc, char* argv[]) {
 
 //	if(argc>3)
 //	{
-//		assist::core::helper::Scheduler::executeAsync([=]{
+//		assist::core::helper::Scheduler::executeLater([=]{
 //			assist::core::helper::TimerScheduler* timeS = assist::core::Context::getRootContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>();
 //			timeS->d_ellapsed.setValue(std::stoi(std::string(argv[3])));
 //			timeS->d_printLog.setValue(true);
