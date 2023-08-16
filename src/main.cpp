@@ -2,6 +2,8 @@
 #include <assist/core/helper/XmlLoader.h>
 #include <assist/core/helper/BackTrace.h>
 #include <assist/core/Context.h>
+#include <stdio.h>
+#include <string.h>
 
 int main(int argc, char* argv[]) {
     if (argc<2) {
