@@ -29,7 +29,7 @@ int main(int argc, char* argv[]) {
 	}
     assist::core::helper::BackTrace::autodump();
 
-    if (! assist::core::helper::XmlLoader::loadXML(argv[1],assist::core::Context::getRootContext())) {
+    if (! assist::core::Context::getRootContext()->loadXML(argv[1])) {
         std::cerr << "FILE NOT LOADED" << std::endl;
         return 1;
     }
