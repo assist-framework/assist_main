@@ -4,32 +4,47 @@
 #include <assist/core/Context.h>
 #include <stdio.h>
 #include <string.h>
+#include <assist/core/helper/PluginRepository.h>
 
 int main(int argc, char* argv[]) {
-    if (argc<2) {
+
+    double stop_ml = 0;
+    double timer_ml = 0;
+    bool print_plugin = false;
+
+    std::string filename;
+    for (int i=1;i<argc;i++) {
+        if (argv[i][0] == '-') {
+            if (std::string(argv[i]) == std::string("-timer")) {
+                i++;
+                if(i>=argc) {
+                    std::cerr << "You should specify a the number of millisecond for each time integration in integer. Ignoring this option." << std::endl;
+                    continue;
+                }
+                timer_ml = std::stod(argv[i]);
+            } else if (std::string(argv[i]) == std::string("-plugin")) {
+                print_plugin = true;
+            } else if (std::string(argv[i]) == std::string("-stop")) {
+                i++;
+                if(i>=argc) {
+                    std::cerr << "You should specify a the number of millisecond" << std::endl;
+                    continue;
+                }
+                stop_ml = std::stod(argv[i]);
+            } else std::cout << "Unknown option " << argv[i] << std::endl;
+        } else {
+            filename = std::string(argv[i]);
+        }
+    }
+
+    if (filename.empty()) {
         std::cerr << "Error you need to specify only one argument which is the flow scene" << std::endl;
         return 1;
     }
-	if (argc>2)
-	{
-		if (strcmp("-s", argv[2]))
-		{
-			std::cerr << "Option " << argv[2]
-					  << " unknown. To set the AdvancedTimer log, use -s option followed by the number of millisecond for each time integration in integer"
-					  << std::endl;
-			return 1;
-		}
-		else if(argc == 3)
-		{
-			std::cerr
-					<< "You should specify a the number of millisecond for each time integration in integer. Ignoring this option."
-					<< std::endl;
-			return 1;
-		}
-	}
+
     assist::core::helper::BackTrace::autodump();
 
-    if (! assist::core::Context::getRootContext()->loadXML(argv[1])) {
+    if (! assist::core::Context::getRootContext()->loadXML(filename)) {
         std::cerr << "FILE NOT LOADED" << std::endl;
         return 1;
     }
@@ -56,6 +71,43 @@ int main(int argc, char* argv[]) {
 
 //        assist::core::helper::Scheduler::stop();
 //    });
+
+    if (print_plugin) {
+        std::set<std::string> plugins;
+        std::set<std::string> auto_loaded;
+        std::set<std::string> other_loaded;
+
+        assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
+        assist::core::helper::PluginRepository::getAutoLoadedPlugins(auto_loaded);
+        assist::core::helper::PluginRepository::getAllOtherPlugins(other_loaded);
+
+        std::cout << "LOADED PLUGINS == : " << std::endl;
+        for (auto it = plugins.cbegin(); it != plugins.cend(); it++)
+            std::cout << "---" << (*it).c_str() << std::endl;;
+
+        std::cout << "AUTO LOADED PLUGINS == : " << std::endl;
+        for (auto it = auto_loaded.cbegin(); it != auto_loaded.cend(); it++)
+            std::cout << "---" << (*it).c_str() << std::endl;;
+
+        std::cout << "OTHER LOADED PLUGINS == : " << std::endl;
+        for (auto it = other_loaded.cbegin(); it != other_loaded.cend(); it++)
+            std::cout << "----" << (*it).c_str() << std::endl;;
+    }
+
+    if (timer_ml != 0) {
+        assist::core::helper::AdvancedTimer::setActivate(true);
+        assist::core::helper::Scheduler::addScheduler(&timer_ml, "printStat",[](){
+            std::cout << "I SHOULD PRINT STAT" << std::endl;
+        },timer_ml);
+    }
+
+    if (stop_ml != 0) {
+        assist::core::helper::Scheduler::addScheduler(&timer_ml, "stop",[stop_ml](){
+            std::cout << "Stopping after " << stop_ml << " ms" << std::endl;
+            assist::core::helper::Scheduler::stop();
+            usleep(1000);
+        },stop_ml);
+    }
 
     assist::core::helper::Scheduler::start();
 
