@@ -94,12 +94,12 @@ int main(int argc, char* argv[]) {
             std::cout << "----" << (*it).c_str() << std::endl;;
     }
 
-    if (timer_ml != 0) {
-        assist::core::helper::AdvancedTimer::setActivate(true);
-        assist::core::helper::Scheduler::addScheduler(&timer_ml, "printStat",[](){
-            std::cout << "I SHOULD PRINT STAT" << std::endl;
-        },timer_ml);
-    }
+//    if (timer_ml != 0) {
+//        assist::core::helper::AdvancedTimer::setActivate(true);
+//        assist::core::helper::Scheduler::addScheduler(&timer_ml, "printStat",[](){
+//            std::cout << "I SHOULD PRINT STAT" << std::endl;
+//        },timer_ml);
+//    }
 
     if (stop_ml != 0) {
         assist::core::helper::Scheduler::addScheduler(&timer_ml, "stop",[stop_ml](){
