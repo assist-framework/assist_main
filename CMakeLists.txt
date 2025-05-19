@@ -17,9 +17,10 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(assist_core REQUIRED)
+find_package(assist_xml REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} assist_core)
+target_link_libraries(${PROJECT_NAME} assist_core assist_xml)
 
 set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "-Wl,-rpath,../lib")
 
