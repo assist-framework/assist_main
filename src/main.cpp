@@ -1,5 +1,5 @@
 #include <assist/core/helper/Scheduler.h>
-#include <assist/core/helper/XmlLoader.h>
+#include <assist/xml/XmlLoader.h>
 #include <assist/core/helper/BackTrace.h>
 #include <assist/core/Context.h>
 #include <stdio.h>
@@ -44,7 +44,7 @@ int main(int argc, char* argv[]) {
 
     assist::core::helper::BackTrace::autodump();
 
-    if (! assist::core::Context::getRootContext()->loadXML(filename)) {
+    if (! assist::xml::load_context_model(filename)) {
         std::cerr << "FILE NOT LOADED" << std::endl;
         return 1;
     }
