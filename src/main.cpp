@@ -75,11 +75,13 @@ int main(int argc, char* argv[]) {
     if (print_plugin) {
         std::set<std::string> plugins;
         std::set<std::string> auto_loaded;
-        std::set<std::string> other_loaded;
+        std::set<std::string> internal_loaded;
+        std::set<std::string> system_loaded;
 
         assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
         assist::core::helper::PluginRepository::getAutoLoadedPlugins(auto_loaded);
-        assist::core::helper::PluginRepository::getAllOtherPlugins(other_loaded);
+        assist::core::helper::PluginRepository::getInternalLibs(internal_loaded);
+        assist::core::helper::PluginRepository::getSystemLibs(system_loaded);
 
         std::cout << "LOADED PLUGINS == : " << std::endl;
         for (auto it = plugins.cbegin(); it != plugins.cend(); it++)
@@ -89,9 +91,14 @@ int main(int argc, char* argv[]) {
         for (auto it = auto_loaded.cbegin(); it != auto_loaded.cend(); it++)
             std::cout << "---" << (*it).c_str() << std::endl;;
 
-        std::cout << "OTHER LOADED PLUGINS == : " << std::endl;
-        for (auto it = other_loaded.cbegin(); it != other_loaded.cend(); it++)
+        std::cout << "INTERNAL LOADED PLUGINS == : " << std::endl;
+        for (auto it = internal_loaded.cbegin(); it != internal_loaded.cend(); it++)
             std::cout << "----" << (*it).c_str() << std::endl;;
+
+        std::cout << "OTHER LOADED PLUGINS == : " << std::endl;
+        for (auto it = system_loaded.cbegin(); it != system_loaded.cend(); it++)
+            std::cout << "----" << (*it).c_str() << std::endl;;
+
     }
 
 //    if (timer_ml != 0) {
