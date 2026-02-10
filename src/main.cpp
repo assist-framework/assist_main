@@ -44,10 +44,7 @@ int main(int argc, char* argv[]) {
 
     assist::core::helper::BackTrace::autodump();
 
-    if (! assist::xml::load_context_model(filename)) {
-        std::cerr << "FILE NOT LOADED" << std::endl;
-        return 1;
-    }
+    assist::xml::XmlLoader::load_document(filename);
 
 //	if(argc>3)
 //	{
