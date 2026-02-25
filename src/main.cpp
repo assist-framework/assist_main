@@ -1,7 +1,7 @@
 #include <assist/core/helper/Scheduler.h>
 #include <assist/xml/XmlLoader.h>
 #include <assist/core/helper/BackTrace.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <stdio.h>
 #include <string.h>
 #include <assist/core/helper/PluginRepository.h>
