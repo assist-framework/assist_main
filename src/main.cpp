@@ -1,10 +1,47 @@
 #include <assist/core/helper/Scheduler.h>
-#include <assist/xml/XmlLoader.h>
+#include <assist/treeio/TreeIOParser.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <assist/core/helper/BackTrace.h>
 #include <assist/core/model/Context.h>
-#include <stdio.h>
-#include <string.h>
 #include <assist/core/helper/PluginRepository.h>
+#include <assist/core/helper/FileRepository.h>
+#include <iostream>
+#include <fstream>
+
+
+static void load_from_file(const std::string & filename) {
+    auto parser = assist::treeio::TreeIOParserRegistry::getParserByFilename(filename);
+    if (! parser) {
+        std::cerr << "[LOADER] No loader found for filename " << filename << std::endl;
+        return;
+    }
+
+    std::ifstream file(filename);
+    if (!file) {
+        std::cerr << "[LOADER] File " << filename << " does not exists";
+        return;
+    }
+
+    auto root = parser->parse(file);
+
+    if (!root) {
+        std::cerr << "[LOADER] Cannot parse file " << filename << std::endl;
+        return;
+    }
+
+    assist::core::Context::getRootContext()->clear();
+    assist::core::helper::FileRepository::setScenePath(filename);
+    if (! assist::treeio::TreeIOLoadFactory::invoke(assist::core::Context::getRootContext(),root.get())) {
+        std::cerr << "[LOADER] Cannot load parsed file" << std::endl;
+    }
+    root->load_connections();
+
+
+    //Last pass to initialize the datas
+    // initializeDataFromXML(rootElement);
+    assist::core::Context::getRootContext()->initContext();
+}
+
 
 int main(int argc, char* argv[]) {
 
@@ -43,8 +80,6 @@ int main(int argc, char* argv[]) {
     }
 
     assist::core::helper::BackTrace::autodump();
-
-    assist::xml::XmlLoader::load_document(filename);
 
 //	if(argc>3)
 //	{
@@ -112,6 +147,11 @@ int main(int argc, char* argv[]) {
             usleep(1000);
         },stop_ml);
     }
+
+    assist::treeio::TreeIOParserRegistry::setLoad(&load_from_file);
+    assist::treeio::TreeIOParserRegistry::load(filename);
+
+    assist::core::helper::FileRepository::setScenePath(argv[1]);
 
     assist::core::helper::Scheduler::start();
 
