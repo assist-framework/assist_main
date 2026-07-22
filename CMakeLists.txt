@@ -17,10 +17,10 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(assist_core REQUIRED)
-find_package(assist_treeio REQUIRED)
+find_package(assist_ast REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} assist_core assist_treeio)
+target_link_libraries(${PROJECT_NAME} assist_core assist_ast)
 
 set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "-Wl,-rpath,../lib")
 

@@ -1,6 +1,6 @@
 #include <assist/core/helper/Scheduler.h>
-#include <assist/treeio/TreeIOParser.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstParser.h>
+#include <assist/ast/AstFactory.h>
 #include <assist/core/helper/BackTrace.h>
 #include <assist/core/model/Context.h>
 #include <assist/core/helper/PluginRepository.h>
@@ -8,38 +8,32 @@
 #include <iostream>
 #include <fstream>
 
+using namespace assist::ast;
 
 static void load_from_file(const std::string & filename) {
-    auto parser = assist::treeio::TreeIOParserRegistry::getParserByFilename(filename);
+    auto parser = AstParserRegistry::getParserByFilename(filename);
     if (! parser) {
-        std::cerr << "[LOADER] No loader found for filename " << filename << std::endl;
+        std::cerr << "[AST] No loader found for filename " << filename << std::endl;
         return;
     }
 
     std::ifstream file(filename);
     if (!file) {
-        std::cerr << "[LOADER] File " << filename << " does not exists";
+        std::cerr << "[AST] File " << filename << " does not exists";
         return;
     }
 
-    auto root = parser->parse(file);
-
-    if (!root) {
-        std::cerr << "[LOADER] Cannot parse file " << filename << std::endl;
+    auto root = AstRootElement::create();
+    if (! parser->read(file,root.get())) {
+        std::cerr << "[AST] Cannot parse file " << filename << std::endl;
         return;
     }
 
     assist::core::Context::getRootContext()->clear();
     assist::core::helper::FileRepository::setScenePath(filename);
-    if (! assist::treeio::TreeIOLoadFactory::invoke(assist::core::Context::getRootContext(),root.get())) {
-        std::cerr << "[LOADER] Cannot load parsed file" << std::endl;
+    if (! AstLoadFactory::invoke(assist::core::Context::getRootContext(),root.get())) {
+        std::cerr << "[AST] Cannot load parsed file" << std::endl;
     }
-    root->load_connections();
-
-
-    //Last pass to initialize the datas
-    // initializeDataFromXML(rootElement);
-    assist::core::Context::getRootContext()->initContext();
 }
 
 
@@ -148,8 +142,8 @@ int main(int argc, char* argv[]) {
         },stop_ml);
     }
 
-    assist::treeio::TreeIOParserRegistry::setLoad(&load_from_file);
-    assist::treeio::TreeIOParserRegistry::load(filename);
+    AstParserRegistry::setLoad(&load_from_file);
+    AstParserRegistry::load(filename);
 
     assist::core::helper::FileRepository::setScenePath(argv[1]);
 

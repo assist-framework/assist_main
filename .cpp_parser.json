@@ -1,9 +1,9 @@
 {
-    "dependencies": "assist_core;assist_treeio",
+    "dependencies": "assist_core;assist_ast",
     "module": "assist_main",
     "sources": {
         "src/main.cpp": {
-            "file_hash": "1b43f8286958b9e7",
+            "file_hash": "95f8b9f6f00b60c6",
             "include_path": "main.cpp"
         }
     }
