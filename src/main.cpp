@@ -29,9 +29,9 @@ static void load_from_file(const std::string & filename) {
         return;
     }
 
-    assist::core::Context::getRootContext()->clear();
+    assist::core::RootContext::getRootContext()->clear();
     assist::core::helper::FileRepository::setScenePath(filename);
-    if (! AstLoadFactory::invoke(assist::core::Context::getRootContext(),root.get())) {
+    if (! AstLoadFactory::invoke(assist::core::RootContext::getRootContext(),root.get())) {
         std::cerr << "[AST] Cannot load parsed file" << std::endl;
     }
 }
@@ -78,7 +78,7 @@ int main(int argc, char* argv[]) {
 //	if(argc>3)
 //	{
 //		assist::core::helper::Scheduler::executeLater([=]{
-//			assist::core::helper::TimerScheduler* timeS = assist::core::Context::getRootContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>();
+//			assist::core::helper::TimerScheduler* timeS = assist::core::RootContext::getRootContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>();
 //			timeS->d_ellapsed.setValue(std::stoi(std::string(argv[3])));
 //			timeS->d_printLog.setValue(true);
 //			timeS->startScheduler();});
@@ -92,7 +92,7 @@ int main(int argc, char* argv[]) {
 //		{
 //			c = getchar();
 //			if(c=='q') break;
-//			if(c == 's') assist::core::Context::getRootContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>()->toggleScheduler();
+//			if(c == 's') assist::core::RootContext::getRootContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>()->toggleScheduler();
 //		}
 
 //        assist::core::helper::Scheduler::stop();
