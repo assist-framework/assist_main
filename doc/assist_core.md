@@ -1,4 +1,3 @@
-**This is a small test **
+**This is a small test**
 
-
-[Go to this page](doc/main.md)
+[Back to the Assist Main overview](../README.md)
