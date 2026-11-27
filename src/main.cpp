@@ -7,6 +7,8 @@
 #include <assist/core/helper/FileRepository.h>
 #include <iostream>
 #include <fstream>
+#include <chrono>
+#include <thread>
 
 using namespace assist::ast;
 
@@ -138,7 +140,7 @@ int main(int argc, char* argv[]) {
         assist::core::helper::Scheduler::addScheduler(&timer_ml, "stop",[stop_ml](){
             std::cout << "Stopping after " << stop_ml << " ms" << std::endl;
             assist::core::helper::Scheduler::stop();
-            usleep(1000);
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
         },stop_ml);
     }
 
