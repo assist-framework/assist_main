@@ -9,6 +9,7 @@
 #include <fstream>
 #include <chrono>
 #include <thread>
+#include <cstdlib>
 
 using namespace assist::ast;
 
@@ -44,6 +45,7 @@ int main(int argc, char* argv[]) {
     double stop_ml = 0;
     double timer_ml = 0;
     bool print_plugin = false;
+    unsigned scene_steps = 0;
 
     std::string filename;
     for (int i=1;i<argc;i++) {
@@ -64,6 +66,17 @@ int main(int argc, char* argv[]) {
                     continue;
                 }
                 stop_ml = std::stod(argv[i]);
+            } else if (std::string(argv[i]) == std::string("-scene-steps")) {
+                i++;
+                if (i >= argc) {
+                    std::cerr << "You should specify a positive scene step count" << std::endl;
+                    return 2;
+                }
+                scene_steps = std::stoul(argv[i]);
+                if (scene_steps == 0) {
+                    std::cerr << "Scene step count must be positive" << std::endl;
+                    return 2;
+                }
             } else std::cout << "Unknown option " << argv[i] << std::endl;
         } else {
             filename = std::string(argv[i]);
@@ -149,7 +162,49 @@ int main(int argc, char* argv[]) {
 
     assist::core::helper::FileRepository::setScenePath(argv[1]);
 
+    // In a scene test, completion means that a simulation callback actually
+    // ran the requested number of times. Time-limited runs cannot prove this.
+    const auto simulation_callback = [](const std::string & name) {
+        return name == "RTScheduler" || name == "SofaAnimate" ||
+               name == "SofaBenchmark" || name == "SofaStandaloneAutostart" ||
+               name.rfind("MLScheduler", 0) == 0;
+    };
+    if (scene_steps != 0) {
+        bool found = false;
+        for (const auto & [key, data] : assist::core::helper::Scheduler::getData())
+            found |= simulation_callback(data.m_name);
+        if (!found) {
+            std::cerr << "[SCENE TEST] No simulation scheduler registered" << std::endl;
+            return 2;
+        }
+        assist::core::helper::Scheduler::addScheduler(&scene_steps, "SceneTestStop", [&] {
+            for (const auto & [key, data] : assist::core::helper::Scheduler::getData())
+                if (key != &scene_steps && simulation_callback(data.m_name) && data.m_nexec >= scene_steps) {
+                    assist::core::helper::Scheduler::stop();
+                    break;
+                }
+        });
+    }
+
     assist::core::helper::Scheduler::start();
+
+    if (scene_steps != 0) {
+        for (const auto & [key, data] : assist::core::helper::Scheduler::getData())
+            if (key != &scene_steps && simulation_callback(data.m_name) && data.m_nexec >= scene_steps) {
+                std::cout << "ASSIST_SCENE_TEST steps=" << scene_steps
+                          << " callback=" << data.m_name << std::endl;
+                std::cout << "End main thread..." << std::endl;
+                return 0;
+            }
+        // A SofaRoot may stop the scheduler from inside its own step and
+        // unregister that callback during cleanup. In that case the caller
+        // must verify SofaRoot's ASSIST_BENCHMARK step marker instead.
+        if (std::getenv("ASSIST_BENCHMARK_STEPS"))
+            return 0;
+        std::cerr << "[SCENE TEST] Simulation callback did not complete "
+                  << scene_steps << " step(s)" << std::endl;
+        return 2;
+    }
 
     std::cout << "End main thread..." << std::endl;
     return 0;
