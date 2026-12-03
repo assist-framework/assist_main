@@ -12,6 +12,8 @@
 
 using namespace assist::ast;
 
+static bool scene_loaded = false;
+
 static void load_from_file(const std::string & filename) {
     auto parser = AstParserRegistry::getParserByFilename(filename);
     if (! parser) {
@@ -35,6 +37,8 @@ static void load_from_file(const std::string & filename) {
     assist::core::helper::FileRepository::setScenePath(filename);
     if (! AstLoadFactory::invoke(assist::core::RootContext::getRootContext(),root.get())) {
         std::cerr << "[AST] Cannot load parsed file" << std::endl;
+    } else {
+        scene_loaded = true;
     }
 }
 
@@ -44,6 +48,7 @@ int main(int argc, char* argv[]) {
     double stop_ml = 0;
     double timer_ml = 0;
     bool print_plugin = false;
+    bool stop_after_load = false;
 
     std::string filename;
     for (int i=1;i<argc;i++) {
@@ -64,6 +69,8 @@ int main(int argc, char* argv[]) {
                     continue;
                 }
                 stop_ml = std::stod(argv[i]);
+            } else if (std::string(argv[i]) == std::string("-scene-test-stop-after-load")) {
+                stop_after_load = true;
             } else std::cout << "Unknown option " << argv[i] << std::endl;
         } else {
             filename = std::string(argv[i]);
@@ -146,6 +153,12 @@ int main(int argc, char* argv[]) {
 
     AstParserRegistry::setLoad(&load_from_file);
     AstParserRegistry::load(filename);
+
+    if (stop_after_load) {
+        if (scene_loaded)
+            std::cout << "ASSIST_SCENE_TEST loaded=1" << std::endl;
+        return scene_loaded ? 0 : 1;
+    }
 
     assist::core::helper::FileRepository::setScenePath(argv[1]);
 
