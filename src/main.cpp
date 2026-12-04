@@ -157,13 +157,19 @@ int main(int argc, char* argv[]) {
     if (stop_after_load) {
         if (scene_loaded)
             std::cout << "ASSIST_SCENE_TEST loaded=1" << std::endl;
-        return scene_loaded ? 0 : 1;
+        const int result = scene_loaded ? 0 : 1;
+        assist::core::RootContext::getRootContext()->clear();
+        return result;
     }
 
     assist::core::helper::FileRepository::setScenePath(argv[1]);
 
     assist::core::helper::Scheduler::start();
 
+    // Release scene-owned tasks, including asynchronous CUDA workers, while
+    // plugins and the CUDA runtime are still alive. Otherwise static teardown
+    // can unload the driver before the last factorization worker has joined.
+    assist::core::RootContext::getRootContext()->clear();
     std::cout << "End main thread..." << std::endl;
     return 0;
 }
